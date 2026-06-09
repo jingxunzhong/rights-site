@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>大学生权利指南</title>
+<link rel="stylesheet" href="css/base.css">
+</head>
+<body>
+
+<!-- ===== Navigation ===== -->
+<nav class="nav">
+  <div class="nav-inner">
+    <span class="nav-brand">大学生权利指南</span>
+    <div class="nav-links">
+      <a href="#scenarios" class="nav-link">场景索引</a>
+      <a href="#process" class="nav-link">维权流程</a>
+      <a href="#evidence" class="nav-link">证据保全</a>
+      <a href="#myths" class="nav-link">法律误区</a>
+      <a href="#laws" class="nav-link">法条索引</a>
+      <a href="#scripts" class="nav-link">维权话术</a>
+      <a href="#resources" class="nav-link">资源列表</a>
+      <a href="#games" class="nav-link">互动游戏</a>
+    </div>
+    <button class="nav-toggle" id="navToggle" aria-label="菜单">☰</button>
+  </div>
+</nav>
+
+<!-- ===== Hero ===== -->
+<header class="hero" id="hero">
+  <!-- 棋盘格背景 -->
+  <div class="hero-grid-bg"></div>
+  <!-- Spline 3D -->
+  <div class="hero-spline" id="heroSpline"></div>
+  <div class="hero-body">
+    <h1 class="hero-title">你的权利，<br>值得被捍卫</h1>
+    <p class="hero-sub">大学生法律维权指南 — 知法用法，保护自己。从场景索引出发，找到适合你的维权路径。</p>
+    <p class="hero-byline">创建人：钟靖勋</p>
+    <div class="hero-actions">
+      <a href="#scenarios" class="btn btn-primary">从问题出发</a>
+      <a href="#resources" class="btn btn-outline">浏览所有资源</a>
+      <a href="#games" class="btn btn-outline">互动游戏</a>
+    </div>
+  </div>
+</header>
+
+<!-- ===== 1. 场景索引 ===== -->
+<section class="section" id="scenarios">
+  <div class="section-inner">
+    <h2 class="section-title">你遇到了什么问题？</h2>
+    <p class="section-desc">选择最接近你的情况，找到对应的维权渠道和行动建议。</p>
+    <div class="scenario-bento" id="scenarioBento"></div>
+  </div>
+</section>
+
+<!-- ===== 2. 维权流程速查 ===== -->
+<section class="section section-dark" id="process">
+  <div class="section-inner">
+    <h2 class="section-title">维权流程速查</h2>
+    <p class="section-desc">从遇到问题到拿到结果，维权通常走这六步。</p>
+    <div class="process-flow" id="processFlow"></div>
+  </div>
+</section>
+
+<!-- ===== 3. 证据保全 ===== -->
+<section class="section" id="evidence">
+  <div class="section-inner">
+    <h2 class="section-title">证据保全指南</h2>
+    <p class="section-desc">证据是维权的命根子。不同场景下该保存什么、怎么保存。</p>
+    <div class="evidence-guide" id="evidenceGuide"></div>
+  </div>
+</section>
+
+<!-- ===== 4. 法律误区 ===== -->
+<section class="section section-dark" id="myths">
+  <div class="section-inner">
+    <h2 class="section-title">大学生常见法律误区</h2>
+    <p class="section-desc">你以为是对的，其实可能是错的。</p>
+    <div class="myth-grid" id="mythGrid"></div>
+  </div>
+</section>
+
+<!-- ===== 5. 法条索引 ===== -->
+<section class="section" id="laws">
+  <div class="section-inner">
+    <h2 class="section-title">维权法条速查</h2>
+    <p class="section-desc">遇到问题直接翻到对应法条，有依据地维权。</p>
+    <div class="law-index" id="lawIndex"></div>
+  </div>
+</section>
+
+<!-- ===== 6. 维权话术 ===== -->
+<section class="section section-dark" id="scripts">
+  <div class="section-inner">
+    <h2 class="section-title">维权话术模板</h2>
+    <p class="section-desc">打电话怎么说？发消息怎么写？直接拿去用。</p>
+    <div style="margin-bottom:20px">
+      <button class="hotline-copy-btn">📋 一键复制所有热线</button>
+    </div>
+    <div class="script-list" id="scriptList"></div>
+  </div>
+</section>
+
+<!-- ===== 7. 维权资源列表 ===== -->
+<section class="section" id="resources">
+  <div class="section-inner">
+    <h2 class="section-title">维权资源列表</h2>
+    <p class="section-desc">所有维权渠道汇总，点击可直接访问或拨打电话。</p>
+    <div class="resource-grid" id="resourceGrid"></div>
+  </div>
+</section>
+
+<!-- ===== 8. 互动游戏 ===== -->
+<section class="section section-dark" id="games">
+  <div class="section-inner">
+    <h2 class="section-title">互动游戏</h2>
+    <p class="section-desc">在游戏中学习维权知识。</p>
+    <div class="games-grid" id="gamesGrid"></div>
+  </div>
+</section>
+
+<!-- ===== Footer ===== -->
+<footer class="footer">
+  <div class="footer-inner">
+    <p>大学生权利指南 · 知法用法，保护自己 · 建议收藏备用</p>
+    <p style="margin-top:12px;font-size:12px;color:#444">by 钟靖勋</p>
+  </div>
+</footer>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script type="module" src="https://unpkg.com/@splinetool/viewer@1.12.97/build/spline-viewer.js"></script>
+</body>
+</html>

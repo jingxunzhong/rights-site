@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>权利外卖员 — 校园维权像素游戏</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;min-height:100vh;background:#0a0a0e;font-family:'Courier New',Consolas,monospace;color:#c8c8ff;overflow-x:hidden}
+body{display:flex;justify-content:center;align-items:flex-start;padding:10px}
+#game{width:100%;max-width:480px;min-height:100vh;display:flex;flex-direction:column;position:relative}
+#status{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:linear-gradient(135deg,#0d0d1a,#1a1a2e);border:1px solid #8866ff44;border-radius:10px;margin-bottom:8px;flex-shrink:0}
+#status .stat{display:flex;align-items:center;gap:4px;font-size:14px;font-weight:bold}
+.hp{color:#ff4466}.score{color:#ffcc44}.level{color:#44ff88}
+#main{flex:1;overflow-y:auto;overflow-x:hidden;padding:8px 0;scroll-behavior:smooth}
+#main::-webkit-scrollbar{width:4px}
+#main::-webkit-scrollbar-track{background:#0a0a0e}
+#main::-webkit-scrollbar-thumb{background:#8866ff44;border-radius:4px}
+#bottom{padding:10px 0;flex-shrink:0}
+.btn-area{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.btn{background:linear-gradient(135deg,#8866ff,#6633cc);border:none;color:#fff;font-family:inherit;font-size:15px;padding:12px 20px;border-radius:8px;cursor:pointer;font-weight:bold;transition:all .15s;text-shadow:0 1px 2px rgba(0,0,0,0.5);user-select:none;touch-action:manipulation;min-width:120px}
+.btn:hover{transform:translateY(-2px);box-shadow:0 4px 16px #8866ff66}
+.btn:active{transform:translateY(0)}
+.btn:disabled{opacity:0.4;cursor:not-allowed}
+.btn-green{background:linear-gradient(135deg,#44dd88,#22aa66)}
+.btn-red{background:linear-gradient(135deg,#ff4466,#cc2244)}
+.card{background:linear-gradient(135deg,#16162a,#1e1e38);border:1px solid #8866ff33;border-radius:10px;padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:all .15s;user-select:none}
+.card:hover{border-color:#8866ff88;transform:translateX(4px);box-shadow:0 0 20px #8866ff22}
+.card:active{transform:scale(0.98)}
+.card-title{font-size:15px;font-weight:bold;color:#aabbff;margin-bottom:4px}
+.card-clue{font-size:13px;color:#8888bb;margin-top:6px;line-height:1.5;border-left:2px solid #8866ff44;padding-left:10px}
+.card-clue.done{color:#44dd88}
+.scene-title{text-align:center;padding:16px 0 8px;font-size:18px;font-weight:bold;color:#c8c8ff;text-shadow:0 0 16px #8866ff44}
+.scene-sub{text-align:center;font-size:12px;color:#8888bb;margin-bottom:4px}
+.step-bar{display:flex;justify-content:center;gap:8px;margin:6px 0 12px;font-size:12px;color:#555}
+.step-bar span{background:#1a1a2e;padding:4px 10px;border-radius:12px;border:1px solid #333}
+.step-bar .act{color:#44ff88;border-color:#44ff8866}
+.typewriter{font-size:14px;line-height:1.7;color:#bbb;min-height:3em;white-space:pre-wrap;padding:6px 4px}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.cursor{display:inline-block;width:2px;height:1em;background:#8866ff;margin-left:2px;animation:blink .7s infinite;vertical-align:text-bottom}
+#feedback{position:fixed;top:0;left:0;width:100%;height:100%;display:none;justify-content:center;align-items:center;z-index:100;background:rgba(0,0,0,0.7);backdrop-filter:blur(4px)}
+#feedback .box{padding:30px 26px;border-radius:16px;text-align:center;max-width:380px;width:90%;animation:fadeIn .3s}
+@keyframes fadeIn{from{opacity:0;transform:scale(0.9)}to{opacity:1;transform:scale(1)}}
+#feedback .box.correct{background:linear-gradient(135deg,#0a2a1a,#0f3f2a);border:2px solid #44dd8866}
+#feedback .box.wrong{background:linear-gradient(135deg,#2a0a0a,#3f0f0f);border:2px solid #ff446666}
+#feedback .box.levelup{background:linear-gradient(135deg,#1a0a2a,#2a0f3f);border:2px solid #8866ff66}
+#feedback .box.gameover{background:linear-gradient(135deg,#1a0a0a,#2a0f0f);border:2px solid #ff446688}
+#feedback .box.win{background:linear-gradient(135deg,#0a1a2a,#0f1f3f);border:2px solid #44ccdd66}
+#feedback .box-txt{font-size:18px;margin:10px 0;line-height:1.6}
+#feedback .box-score{font-size:28px;font-weight:bold;margin:8px 0}
+#feedback .box-detail{font-size:14px;color:#bbb;margin-bottom:12px;line-height:1.5}
+.knowledge-panel{background:linear-gradient(135deg,#1a1a30,#222244);border:1px solid #ffcc4466;border-radius:10px;padding:14px 16px;margin:10px 0}
+.knowledge-panel .kp-title{color:#ffcc44;font-weight:bold;font-size:14px;margin-bottom:6px}
+.knowledge-panel .kp-body{font-size:13px;line-height:1.6;color:#bbbbdd}
+#sceneCanvas{display:block;margin:4px auto 8px;border-radius:8px;image-rendering:pixelated;width:100%;max-width:440px;height:auto;aspect-ratio:4/3;background:#0d0d1a}
+#result{display:none;flex-direction:column;align-items:center;padding:20px 0}
+#result .res-icon{font-size:64px;margin-bottom:8px}
+#result .res-title{font-size:22px;font-weight:bold;margin-bottom:6px}
+#result .res-sub{font-size:14px;color:#8888bb;margin-bottom:16px;text-align:center;line-height:1.6}
+#result .res-score{font-size:18px;color:#ffcc44;margin-bottom:12px}
+#result .achievements{width:100%;margin-top:8px}
+#result .ach-item{background:#16162a;border:1px solid #8866ff33;border-radius:8px;padding:10px 14px;margin-bottom:6px;font-size:13px;color:#aabbff;display:flex;align-items:center;gap:8px}
+#result .ach-item::before{content:"🏆";font-size:16px}
+.hidden{display:none!important}
+@media(max-width:500px){
+  #game{max-width:100%;padding:0 4px}
+  .btn{font-size:14px;padding:10px 14px;min-width:90px}
+  .card-title{font-size:14px}
+  .scene-title{font-size:16px}
+}
+</style>
+</head>
+<body>
+<div id="game">
+  <div id="status">
+    <div class="stat hp">❤️ <span id="hpDisplay">3</span></div>
+    <div class="stat score">⭐ <span id="scoreDisplay">0</span></div>
+    <div class="stat level">📋 <span id="levelDisplay">1/6</span></div>
+  </div>
+  <div id="main"></div>
+  <div id="bottom">
+    <div id="startArea" class="btn-area">
+      <button class="btn" id="startBtn">▶ 开始接单</button>
+    </div>
+    <div id="actionArea" class="btn-area hidden"></div>
+  </div>
+  <div id="feedback">
+    <div class="box" id="feedbackBox">
+      <div id="feedbackIcon" style="font-size:48px">👍</div>
+      <div class="box-txt" id="feedbackTitle"></div>
+      <div class="box-score" id="feedbackScore"></div>
+      <div class="box-detail" id="feedbackDetail"></div>
+      <button class="btn" id="feedbackBtn">继续</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+const LEVEL_DATA = [
+  {id:'偷拍风波',subtitle:'室友偷拍你洗澡并发到群聊',intro:'宿舍里，室友偷偷用手机拍了你洗澡的照片，直接发到了班级群里……\n全班同学都看到了，你气得发抖。',
+   scene:'peeping',places:[
+    {name:'🏫 教学楼',clue:'辅导员王老师说："这事很严重，建议先保留证据，我陪你去保卫处。"'},
+    {name:'📚 图书馆',clue:'翻到《网络安全法》手册："未经同意拍摄私密照并传播，侵犯隐私权，可处拘留罚款。"'},
+    {name:'🏠 学生会',clue:'权益部长说："《治安管理处罚法》第42条：偷拍传播私密照可处5-10日拘留。"'},
+    {name:'🍱 食堂',clue:'法学院学长说："侵犯隐私权可要求精神损害赔偿，去找学校调解委员会。"'}
+   ],options:[
+    {text:'留存证据，找辅导员协助报警',correct:true,feedback:'根据《治安管理处罚法》第42条，偷拍传播私密照侵犯隐私权，应留存证据并报警。'},
+    {text:'找他当面对质，让删了就行',correct:false,feedback:'侵犯隐私权不止删照片那么简单，可能涉嫌违法，应及时固定证据走法律途径。'},
+    {text:'忍忍算了，都是一个宿舍的',correct:false,feedback:'忍让只会助长侵权，法律赋予你保护隐私的权利！'}
+   ],knowledge:'隐私权是人格权的一部分。《民法典》和《治安管理处罚法》规定：未经同意拍摄、传播他人私密照属违法行为，可拘留罚款，受害者还可主张精神损害赔偿。'}
+  ,
+  {id:'黑心实习',subtitle:'公司实习3月不给一分钱',intro:'在一家科技公司实习3个月，每天9点干到晚上8点。\n老板说："实习生不给工资，积累经验很重要。"\n可你还要交房租、吃饭……',scene:'money',
+   places:[
+    {name:'🏛️ 劳动监察',clue:'工作人员说："实习期受《劳动合同法》保护，形成事实劳动关系就必须支付报酬。"'},
+    {name:'📖 图书馆',clue:'查到案例：某法院判决企业支付实习生3个月工资共1.8万并赔偿损失。'},
+    {name:'📞 法律援助',clue:'值班律师说："即使没签协议，有工作记录也能维权——向劳动监察大队投诉。"'},
+    {name:'🏪 便利店',clue:'前同事说："那公司惯犯，上次实习生申请劳动仲裁拿到钱了。"'}
+   ],options:[
+    {text:'向劳动监察投诉，申请劳动仲裁',correct:true,feedback:'实习付出劳动就有报酬权，应投诉劳动监察或申请劳动仲裁。'},
+    {text:'算了，就当积累经验',correct:false,feedback:'劳动报酬权是基本权利，经验不能代替工资！'},
+    {text:'在社交媒体曝光公司',correct:false,feedback:'曝光虽能施压，但法律途径才是正解。先走劳动监察或仲裁。'}
+   ],knowledge:'《劳动合同法》规定用人单位应按时足额支付报酬。实习生提供了正常劳动就有权获得报酬。拖欠工资可向劳动监察大队投诉或申请劳动仲裁。"积累经验"不能当饭吃的！'}
+  ,
+  {id:'校园贷催收',subtitle:'暴力催收轰炸你全家',intro:'之前应急借了校园贷2000元，逾期一周。\n现在对方一天打50个电话，PS了恶心的图发你通讯录，\n还给你爸妈打电话说你在外面欠了巨款……',scene:'phone',
+   places:[
+    {name:'🛡️ 派出所',clue:'民警说："暴力催收涉嫌寻衅滋事和侵犯个人信息，已立案多起，建议马上报警。"'},
+    {name:'📱 营业厅',clue:'营业员说："他们非法获取通讯录是侵犯个人信息行为，已帮您记录投诉。"'},
+    {name:'🏠 宿舍',clue:'室友说："《个人信息保护法》规定非法获取和滥用个人信息可起诉赔偿。"'},
+    {name:'⚖️ 法院',clue:'公告牌判决书："某网贷非法获取通讯录骚扰亲友，判赔5万元。"'}
+   ],options:[
+    {text:'报警并收集证据，向网信办举报',correct:true,feedback:'暴力催收违法，非法获取通讯录侵犯个人信息，报警+网信办举报是正解。'},
+    {text:'借钱还上算了',correct:false,feedback:'暴力催收本身违法，还钱也不能纵容。用法律武器保护自己！'},
+    {text:'找个社会大哥去谈',correct:false,feedback:'以暴制暴只会更糟，法律才是最好的保护伞。'}
+   ],knowledge:'《个人信息保护法》禁止非法收集、使用个人信息。校园贷获取通讯录并骚扰亲友已严重违法。《刑法》第253条侵犯公民个人信息罪可处3年以下有期徒刑。立即报警！'}
+  ,
+  {id:'查寝侵犯隐私',subtitle:'辅导员强行翻你书包抽屉',intro:'晚上查寝，辅导员带着学生会的人冲进来。\n二话不说就开始翻你的书包、抽屉、柜子。\n你拦住他们，辅导员说："不配合就记处分！"',scene:'search',
+   places:[
+    {name:'🏛️ 法学系',clue:'教授说："宿舍是学生临时住所，受住宅安宁权保护。没搜查令不能强制翻包。"'},
+    {name:'📖 图书馆',clue:'法律科普书写着："住宅安宁权涵盖学生宿舍，强制搜查侵犯隐私权。"'},
+    {name:'📞 校长办公室',clue:'工作人员说："学校查寝有规定流程，不允许私自翻学生私人物品。"'},
+    {name:'🏠 心理咨询室',clue:'心理老师说："很多同学被翻包后焦虑，这确实侵犯了尊严，建议向学校纪委反映。"'}
+   ],options:[
+    {text:'要求查看查寝规定，向学校纪委反映',correct:true,feedback:'学生宿舍受住宅安宁权保护，强制翻包侵犯隐私权，应通过正规渠道申诉。'},
+    {text:'随便翻吧，老师说了算',correct:false,feedback:'老师也没有超越法律的权力，宿舍使用期间就是你的私人空间。'},
+    {text:'跟他们吵一架',correct:false,feedback:'吵架解决不了问题。依法维权才是正道。'}
+   ],knowledge:'《宪法》第39条：公民住宅不受侵犯。学生宿舍同样受法律保护。学校查寝应按规定流程，不能随意翻查私人物品。遇到侵权向学校纪委、教育局投诉。宿舍再小，也是法律保护的家！'}
+  ,
+  {id:'网购被辱骂',subtitle:'退货遭商家挂群辱骂曝光',intro:'网购了一件衣服，尺码不对申请退货。\n结果商家在客服群里公开你姓名电话，骂你是"白嫖党"。\n同校几百号人都看到了……',scene:'insult',
+   places:[
+    {name:'📱 平台客服',clue:'客服说："公开辱骂和泄露隐私违反平台规则，已警告店铺，建议向12315投诉。"'},
+    {name:'⚖️ 消费者协会',clue:'工作人员："7天无理由退货是法定的。商家辱骂和泄露信息侵犯名誉权和隐私权。"'},
+    {name:'🏛️ 法院',clue:'案例：某商家在群里公开辱骂买家并泄露信息，被判赔偿精神损失费3000元。'},
+    {name:'📰 报社',clue:'记者："这属于网络暴力。建议先走12315投诉，效果更快。"'}
+   ],options:[
+    {text:'保留聊天记录，向12315和平台投诉',correct:true,feedback:'商家辱骂侵犯名誉权，泄露信息侵犯隐私权，消费者有权投诉并索赔。'},
+    {text:'拉黑算了，不退了',correct:false,feedback:'退货是你的合法权利，不能让无良商家吓退！'},
+    {text:'发帖曝光商家',correct:false,feedback:'曝光有不实之处自己也可能违法。先走正规渠道。'}
+   ],knowledge:'《消费者权益保护法》赋予7天无理由退货权。商家公开辱骂消费者、泄露个人信息，侵犯名誉权和隐私权，可依据《民法典》主张精神损害赔偿。截图→12315→起诉，三步走！'}
+  ,
+  {id:'论文被卡',subtitle:'导师说"不听话就别毕业"',intro:'毕业论文已经完成，盲审也通过了。\n但导师说：「你这学期没听我的，论文不给过。」\n明明论文质量是达标了的……',scene:'paper',
+   places:[
+    {name:'🏛️ 教务处',clue:'老师说："论文答辩有明确标准，导师不能凭个人好恶决定毕业资格。可向学术委员会申诉。"'},
+    {name:'📖 图书馆',clue:'查到《普通高等学校学生管理规定》第60条：学生对处理有异议可向申诉委员会提出申诉。'},
+    {name:'📞 省教育厅',clue:'工作人员说："学校内部申诉无法解决，可向教育厅学生处反映督办。"'},
+    {name:'🏠 学生会',clue:'权益部长说："去年也有类似案例，通过学术委员会调解成功毕业了。"'}
+   ],options:[
+    {text:'向学术委员会申诉，必要时向教育厅反映',correct:true,feedback:'论文是否通过有客观标准，导师不能滥用权力。学术委员会申诉是正确途径。'},
+    {text:'去导师办公室求情',correct:false,feedback:'求情不能解决制度问题，应该用申诉渠道维护受教育权。'},
+    {text:'算了，延期毕业也没办法',correct:false,feedback:'不能放弃！论文达标就该毕业。你的受教育权受法律保护。'}
+   ],knowledge:'《普通高等学校学生管理规定》保障申诉权。论文答辩有明确的学术标准，导师不能以个人好恶决定是否通过。向学术委员会申诉或向省教育厅反映。毕业是你的权利，不是施舍！'}
+];
+
+const G = {hp:3,score:0,level:0,maxLevel:LEVEL_DATA.length,playing:false,step:0,explored:0,typing:false,achieve:new Set()};
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+function snd(freq,dur,type){
+  try{
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type=type||'square';o.frequency.value=freq;
+    g.gain.setValueAtTime(0.08,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+dur);
+    o.connect(g);g.connect(audioCtx.destination);
+    o.start();o.stop(audioCtx.currentTime+dur);
+  }catch(e){}
+}
+function sndClick(){snd(800,0.06)}
+function sndCorrect(){snd(660,0.08);setTimeout(()=>snd(880,0.12),80)}
+function sndWrong(){snd(300,0.15,'sawtooth')}
+function sndWin(){[523,659,784].forEach((f,i)=>setTimeout(()=>snd(f,0.15),i*120))}
+function sndLose(){snd(200,0.4,'sawtooth')}
+
+function upd(){
+  $('hpDisplay').textContent=G.hp;
+  $('scoreDisplay').textContent=G.score;
+  $('levelDisplay').textContent=(G.level+1)+'/'+G.maxLevel;
+}
+
+function clsMain(){document.getElementById('main').innerHTML=''}
+function clsAct(){document.getElementById('actionArea').innerHTML='';$('actionArea').classList.add('hidden')}
+function clsStart(){$('startArea').classList.add('hidden')}
+
+function showStart(){
+  clsMain();clsAct();$('startArea').classList.remove('hidden');
+  const m=document.getElementById('main');
+  m.innerHTML='<div class="scene-title" style="font-size:28px;padding-top:40px">📦 权利外卖员</div>'+
+    '<div class="scene-sub" style="font-size:14px;margin-bottom:20px">大学生法律权益保卫战</div>'+
+    '<div style="text-align:center;font-size:13px;color:#8888bb;line-height:2">'+
+    '你的新身份：<b style="color:#c8c8ff">校园权利外卖员</b><br>'+
+    '接到同学的权益求助订单<br>'+
+    '跑遍校园收集法律武器<br>'+
+    '把正义送达每个人手中<br><br>'+
+    '🛵 <span style="color:#44ff88">3条命 · 6关 · 出发！</span></div>';
+}
+
+function startGame(){
+  clsStart();G.hp=3;G.score=0;G.level=0;G.achieve=new Set();
+  upd();loadLevel();
+}
+
+function loadLevel(){
+  if(G.level>=G.maxLevel){showWin();return}
+  if(G.hp<=0){showGameOver();return}
+  G.step=0;G.explored=0;G.playing=true;
+  clsAct();const lv=LEVEL_DATA[G.level];
+  upd();
+  showOrder(lv);
+}
+
+function showOrder(lv){
+  clsMain();G.step=0;
+  const m=document.getElementById('main');
+  m.innerHTML='<div class="scene-title">📦 '+(G.level+1)+'. '+lv.id+'</div>'+
+    '<div class="scene-sub">'+lv.subtitle+'</div>'+
+    '<div class="step-bar"><span class="act">📋 接单</span><span>🔍 探索</span><span>🚚 配送</span></div>'+
+    '<canvas id="sceneCanvas"></canvas>'+
+    '<div class="typewriter" id="twArea"></div>';
+  drawScene(lv.scene);
+  // 打字机效果
+  typewrite('twArea',lv.intro,()=>{
+    document.getElementById('actionArea').classList.remove('hidden');
+    document.getElementById('actionArea').innerHTML='<button class="btn btn-green" id="exploreBtn">🔍 去校园探索</button>';
+    document.getElementById('exploreBtn').onclick=()=>{sndClick();showExplore(lv)};
+  });
+}
+
+const SCENE_EMOJI={peeping:'📸',money:'💰',phone:'📞',search:'🔍',insult:'😡',paper:'📄'};
+function drawScene(key){
+  const can=document.getElementById('sceneCanvas');
+  if(!can)return;
+  const rect=can.getBoundingClientRect();
+  can.width=(rect.width||320)*(window.devicePixelRatio||1);
+  can.height=(can.width/4*3);
+  const ctx=can.getContext('2d');
+  const W=can.width,H=can.height;
+  ctx.clearRect(0,0,W,H);
+  // 背景渐变色
+  const grad=ctx.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,'#0d0d1a');grad.addColorStop(1,'#1a1a2e');
+  ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+  // 画像素风图案
+  ctx.fillStyle='rgba(136,102,255,0.15)';
+  for(let i=0;i<12;i++){
+    const x=Math.random()*W,y=Math.random()*H,s=Math.random()*20+4;
+    ctx.fillRect(x,y,s,s);
+  }
+  // 中央表情
+  ctx.font=Math.floor(H*0.35)+'px serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  const emoji=SCENE_EMOJI[key]||'📋';
+  ctx.fillText(emoji,W/2,H/2);
+  // 画建筑线条
+  ctx.strokeStyle='rgba(136,102,255,0.2)';ctx.lineWidth=2;
+  ctx.strokeRect(W/2-60,H/2+30,120,80);
+  ctx.strokeRect(W/2-40,H/2+50,80,20);
+}
+
+function showExplore(lv){
+  clsMain();G.step=1;
+  const m=document.getElementById('main');
+  let cards='<div class="scene-title">🔍 收集法律武器</div>'+
+    '<div class="step-bar"><span>📋 接单</span><span class="act">🔍 探索</span><span>🚚 配送</span></div>'+
+    '<div style="font-size:13px;color:#8888bb;text-align:center;margin-bottom:10px">点击地点，收集线索（至少探索2个）</div>';
+  lv.places.forEach((p,i)=>{
+    cards+='<div class="card" data-idx="'+i+'" id="placeCard'+i+'"><div class="card-title">'+p.name+'</div><div class="card-clue" id="clue'+i+'">🔒 未探索</div></div>';
+  });
+  m.innerHTML=cards;
+  clsAct();
+  // 绑定点击
+  lv.places.forEach((p,i)=>{
+    const card=document.getElementById('placeCard'+i);
+    card.onclick=()=>{
+      sndClick();
+      const clue=document.getElementById('clue'+i);
+      if(!clue.classList.contains('done')){
+        clue.textContent='💡 '+p.clue;clue.classList.add('done');
+        G.explored++;
+        card.style.borderColor='#44dd8866';
+        if(G.explored>=2){
+          document.getElementById('actionArea').classList.remove('hidden');
+          document.getElementById('actionArea').innerHTML='<button class="btn" id="deliverBtn">🚚 去配送方案</button>';
+          document.getElementById('deliverBtn').onclick=()=>{sndClick();showDeliver(lv)};
+        }
+      }
+    };
+  });
+}
+
+function showDeliver(lv){
+  clsMain();G.step=2;
+  const m=document.getElementById('main');
+  let html='<div class="scene-title">🚚 配送解决方案</div>'+
+    '<div class="step-bar"><span>📋 接单</span><span>🔍 探索</span><span class="act">🚚 配送</span></div>'+
+    '<div style="font-size:14px;color:#bbb;line-height:1.6;padding:8px 4px;text-align:center">选择最佳维权方案：</div>';
+  lv.options.forEach((o,i)=>{
+    const colors=['btn','btn-green','btn-red'];
+    html+='<button class="btn '+colors[i%3]+' opt-btn" data-idx="'+i+'" style="width:100%;margin-bottom:8px">'+o.text+'</button>';
+  });
+  m.innerHTML=html;
+  clsAct();
+  document.querySelectorAll('.opt-btn').forEach((btn,i)=>{
+    btn.onclick=()=>{
+      if(G.typing)return;G.typing=true;
+      const opt=lv.options[i];
+      document.querySelectorAll('.opt-btn').forEach(b=>b.disabled=true);
+      const feed=document.getElementById('feedback');
+      const box=document.getElementById('feedbackBox');
+      if(opt.correct){
+        G.score+=100;G.achieve.add(lv.id);
+        sndCorrect();
+        box.className='box correct';
+        document.getElementById('feedbackIcon').textContent='🎉';
+        document.getElementById('feedbackTitle').textContent='✅ 正确！权益送达！';
+        document.getElementById('feedbackScore').textContent='+100 ⭐';
+        document.getElementById('feedbackDetail').textContent=opt.feedback;
+      }else{
+        G.hp--;
+        sndWrong();
+        box.className='box wrong';
+        document.getElementById('feedbackIcon').textContent='😢';
+        document.getElementById('feedbackTitle').textContent='❌ 方案不对，被扣1❤️';
+        document.getElementById('feedbackScore').textContent='剩余生命：'+'❤️'.repeat(G.hp);
+        document.getElementById('feedbackDetail').textContent=opt.feedback;
+      }
+      upd();
+      const btn=document.getElementById('feedbackBtn');
+      const knowledge=lv.knowledge;
+      btn.textContent='📖 查看法律知识';
+      feed.style.display='flex';
+      btn.onclick=()=>{
+        feed.style.display='none';G.typing=false;
+        // 显示法律知识
+        m.innerHTML='<div class="scene-title">📖 法律小知识</div>'+
+          '<div class="knowledge-panel"><div class="kp-title">⚖️ 你学到的法律武器</div>'+
+          '<div class="kp-body">'+knowledge+'</div></div>'+
+          '<div class="btn-area mt-8"><button class="btn" id="nextBtn">'+(G.hp<=0?'😵 游戏结束':(G.level+1>=G.maxLevel?'🏆 查看成就':'下一个订单 →'))+'</button></div>';
+        clsAct();
+        document.getElementById('nextBtn').onclick=()=>{
+          sndClick();
+          if(G.hp<=0){showGameOver()}
+          else if(G.level+1>=G.maxLevel){G.level++;showWin()}
+          else{G.level++;loadLevel()}
+        };
+      };
+    };
+  });
+}
+
+let winFlag=false;
+function showWin(){
+  G.playing=false;winFlag=true;
+  clsMain();clsAct();
+  const m=document.getElementById('main');
+  m.innerHTML='<div id="result" style="display:flex">'+
+    '<div class="res-icon">🎊</div>'+
+    '<div class="res-title" style="color:#44ff88">恭喜通关！全部权益送达！</div>'+
+    '<div class="res-sub">你成功帮助了'+G.maxLevel+'位同学<br>学会用法律武器保护自己和他人</div>'+
+    '<div class="res-score">最终得分：<b>'+G.score+'</b> ⭐  |  剩余生命：'+'❤️'.repeat(Math.max(0,G.hp))+'</div>'+
+    '<div class="achievements"><div style="font-size:15px;color:#c8c8ff;margin-bottom:8px;text-align:center">🏆 掌握的法律权利</div>'+
+    '<div class="ach-item">隐私权 — 身体和私密信息自己做主</div>'+
+    '<div class="ach-item">劳动报酬权 — 流汗就有权拿钱</div>'+
+    '<div class="ach-item">个人信息保护权 — 你的信息不是商品</div>'+
+    '<div class="ach-item">住宅安宁权 — 宿舍也是法律保护的家</div>'+
+    '<div class="ach-item">消费者权益 — 七天无理由不是施舍</div>'+
+    '<div class="ach-item">受教育权 — 毕业不是导师说了算</div>'+
+    '</div></div>';
+  sndWin();
+  $('actionArea').classList.remove('hidden');
+  $('actionArea').innerHTML='<button class="btn" id="restartBtn">🔄 再来一局</button>';
+  document.getElementById('restartBtn').onclick=()=>{sndClick();startGame()};
+}
+
+function showGameOver(){
+  G.playing=false;
+  clsMain();clsAct();
+  const m=document.getElementById('main');
+  m.innerHTML='<div id="result" style="display:flex">'+
+    '<div class="res-icon">😤</div>'+
+    '<div class="res-title" style="color:#ff4466">别放弃！权益值得你战斗！</div>'+
+    '<div class="res-sub">完成了 <b>'+(G.level)+'</b> 单，得分 <b>'+G.score+'</b> ⭐<br>'+
+    '法律维权就像打游戏——<br>多学多练，下次一定能通关！</div></div>';
+  sndLose();
+  $('actionArea').classList.remove('hidden');
+  $('actionArea').innerHTML='<button class="btn" id="retryBtn">🔄 再来一局</button>';
+  document.getElementById('retryBtn').onclick=()=>{sndClick();startGame()};
+}
+
+// 打字机效果
+function typewrite(id,text,cb){
+  const el=document.getElementById(id);
+  if(!el){if(cb)cb();return}
+  el.innerHTML='';
+  let i=0,str='';
+  const speed=30;
+  const cursorSpan=document.createElement('span');cursorSpan.className='cursor';
+  function tick(){
+    if(i<text.length){
+      str+=text[i];i++;
+      // 处理换行
+      const display=str.replace(/\n/g,'<br>');
+      el.innerHTML=display;
+      el.appendChild(cursorSpan);
+      setTimeout(tick,speed);
+    }else{
+      el.innerHTML=str.replace(/\n/g,'<br>');
+      if(cb)cb();
+    }
+  }
+  tick();
+}
+
+// 初始化
+document.addEventListener('DOMContentLoaded',()=>{
+  showStart();
+  document.getElementById('startBtn').onclick=()=>{sndClick();startGame()};
+  // 点击页面激活音频
+  document.addEventListener('click',()=>{
+    if(audioCtx.state==='suspended')audioCtx.resume();
+  },{once:true});
+  // 重玩按钮
+  document.getElementById('restartBtn')&&(document.getElementById('restartBtn').onclick=()=>{sndClick();startGame()});
+});
+
+})();
+</script>
+</body>
+</html>

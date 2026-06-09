@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>权利外卖员 🏍️</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  background:#0a0a0e;
+  color:#e0e0f0;
+  font-family:'Courier New',monospace;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+  user-select:none;
+  -webkit-user-select:none;
+}
+#app{
+  position:relative;
+  width:100%;
+  max-width:50vw;
+}
+#header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:10px 16px;
+  background:linear-gradient(90deg,#1a0533,#2d0a52);
+  border:1px solid #6b2fa0;
+  border-bottom:none;
+  border-radius:12px 12px 0 0;
+  font-size:14px;
+  font-weight:700;
+  text-shadow:0 0 8px rgba(107,47,160,.5);
+}
+#header .stat{display:flex;align-items:center;gap:4px}
+#header .heart{color:#ff3b6f}
+#header .star{color:#ffd700}
+#header .dist{color:#7af}
+canvas{
+  display:block;
+  width:50vw;
+  max-width:50vw;
+  height:50dvh;
+  max-height:50dvh;
+  border:1px solid #6b2fa0;
+  border-top:none;
+  background:#0f0f1a;
+  cursor:pointer;
+}
+#overlay{
+  display:none;
+  position:absolute;
+  top:0;left:0;right:0;bottom:0;
+  background:rgba(5,5,15,.88);
+  z-index:10;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  backdrop-filter:blur(4px);
+  -webkit-backdrop-filter:blur(4px);
+}
+#overlay.show{display:flex}
+#overlay h2{font-size:22px;margin-bottom:12px;text-shadow:0 0 15px #9b59b6}
+#overlay p{font-size:14px;color:#bbb;margin-bottom:6px;text-align:center;line-height:1.5}
+#overlay .question{font-size:16px;color:#fff;font-weight:700;margin:10px 0 16px;text-align:center;max-width:380px}
+.quiz-btn{
+  display:block;
+  width:100%;max-width:360px;padding:12px 16px;margin:6px auto;
+  background:linear-gradient(135deg,#2d0a52,#4a1580);
+  border:1px solid #6b2fa0;border-radius:8px;color:#e0e0f0;
+  font-size:14px;font-family:'Courier New',monospace;cursor:pointer;
+  text-align:left;transition:.15s;
+}
+.quiz-btn:hover,.quiz-btn:active{background:linear-gradient(135deg,#4a1580,#7b2dbf);border-color:#a855f7;transform:scale(1.02)}
+.quiz-btn.correct{background:#1a6b3a;border-color:#4ade80}
+.quiz-btn.wrong{background:#6b1a2a;border-color:#ff3b6f}
+.start-btn{
+  display:block;width:100%;max-width:360px;padding:14px;margin:12px auto 6px;
+  background:linear-gradient(135deg,#6b2fa0,#a855f7);border:none;border-radius:10px;color:#fff;
+  font-size:18px;font-weight:700;font-family:'Courier New',monospace;cursor:pointer;
+  box-shadow:0 0 20px rgba(168,85,247,.4);transition:.15s;
+}
+.start-btn:hover,.start-btn:active{box-shadow:0 0 30px rgba(168,85,247,.6);transform:scale(1.03)}
+#tip-text{
+  position:absolute;top:50px;left:50%;transform:translateX(-50%);
+  background:rgba(255,215,0,.15);border:1px solid #ffd700;border-radius:8px;
+  padding:6px 14px;font-size:12px;color:#ffd700;opacity:0;transition:opacity .3s;
+  pointer-events:none;white-space:nowrap;z-index:5;text-shadow:0 0 6px rgba(255,215,0,.3);
+}
+#tip-text.show{opacity:1}
+#tip-text.big{font-size:15px;padding:10px 18px;background:rgba(255,215,0,.2);border-color:#ff9900;color:#ffcc00}
+.gameover-stats{text-align:center;margin:8px 0}
+.gameover-stats .big{font-size:26px;font-weight:700;color:#ffd700}
+.gameover-stats .sub{font-size:12px;color:#aaa;margin-top:2px}
+.badge{display:inline-block;padding:4px 12px;border-radius:20px;font-size:12px;margin:4px;font-weight:700}
+.badge-gold{background:linear-gradient(135deg,#b8860b,#ffd700);color:#1a1a00}
+.badge-silver{background:linear-gradient(135deg,#808080,#c0c0c0);color:#1a1a1a}
+.badge-bronze{background:linear-gradient(135deg,#8b4513,#cd853f);color:#fff}
+#combo-text{
+  position:absolute;top:80px;left:50%;transform:translateX(-50%);
+  font-size:18px;font-weight:700;color:#ffd700;opacity:0;transition:opacity .3s;
+  pointer-events:none;z-index:5;text-shadow:0 0 12px rgba(255,215,0,.5);
+}
+#combo-text.show{opacity:1}
+@media(max-width:500px){
+  #app{max-width:100%}
+  #header{font-size:12px;padding:8px 12px}
+  #overlay h2{font-size:18px}
+  .quiz-btn{padding:10px 12px;font-size:13px}
+  #overlay .question{font-size:14px}
+  #combo-text{font-size:15px;top:70px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="header">
+  <div class="stat heart" id="lives">❤️ ❤️ ❤️</div>
+  <div class="stat star">⭐ <span id="score">0</span></div>
+  <div class="stat dist">📏 <span id="distance">0</span>m</div>
+  <div class="stat" style="color:#ff6b35"><span id="speed-display">🐢 慢速</span></div>
+</div>
+<canvas id="game"></canvas>
+<div id="tip-text"></div><div id="combo-text"></div>
+<div id="overlay"></div>
+</div>
+<script>
+(function(){
+const C=document.getElementById('game'),X=C.getContext('2d');
+const L=document.getElementById('lives'),S=document.getElementById('score'),D=document.getElementById('distance');
+const V=document.getElementById('speed-display'),O=document.getElementById('overlay'),T=document.getElementById('tip-text'),B=document.getElementById('combo-text');
+
+const W=window.innerWidth,H=window.innerHeight;
+let st='menu';               // menu|playing|quiz|gameover
+let lv=3,sc=0,di=0,gy=Math.floor(H*0.78);   // lives,score,distance,groundY
+let pl,obs,scrs,hps;
+let gr=0.5,jp=-12,lp;         // gravity,jumpPower,loop
+let sp=2.0,mx=8,si=0.001;  // speed,max,stepIncrease
+let iv=false,cb=0;            // invincible,combo
+
+// ── player pixel art ──
+const PP=[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,1,1,1,0,0,0,0,0,
+0,0,0,1,2,2,2,1,0,1,2,2,2,1,0,0,0,0,0,0,0,0,1,2,2,1,0,1,2,2,1,0,0,0,0,0,
+0,0,0,0,0,1,2,1,0,1,2,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,
+0,0,0,0,0,3,3,3,3,3,0,0,0,0,0,0,0,0,0,0,0,3,3,3,3,3,3,3,0,0,0,0,0,0,0,0,
+0,0,0,0,3,4,4,4,4,4,3,0,0,0,0,0,0,0,0,0,0,3,4,4,4,4,4,3,0,0,0,0,0,0,0,0,
+0,0,0,0,0,5,5,5,5,5,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,
+0,0,0,0,1,5,5,5,5,5,5,5,1,0,0,0,0,0,0,1,5,5,5,5,5,5,5,5,5,1,0,0,0,0,0,0,
+5,5,5,5,5,5,5,5,5,0,0,0,0,0,0,0,5,5,5,5,5,5,5,0,0,0,0,0,0,0,0,0,6,6,0,0,
+6,6,0,0,0,0,0,0,0,0,0,6,6,0,0,6,6,0,0,0,0,0,0,0,0,0,6,6,0,0,6,6,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+const PC={0:'transparent',1:'#555',2:'#d4a574',3:'#e84',4:'#ff6633',5:'#333',6:'#000'};
+
+// ── audio ──
+let ac;
+function ia(){if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();}
+function pt(f,d,t,v){try{ia();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.type=t||'square';o.frequency.value=f;g.gain.setValueAtTime(v||.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d);}catch(e){}}
+function sj(){pt(400,.1);pt(600,.08);}
+function scn(){pt(880,.1,'sine');}
+function shrt(){pt(440,.08,'sine');pt(550,.08,'sine');pt(660,.12,'sine');}
+function shi(){pt(150,.25,'sawtooth',.12);pt(100,.3,'sawtooth',.1);}
+function sgo(){pt(400,.15,'sawtooth');setTimeout(()=>pt(300,.2,'sawtooth'),150);setTimeout(()=>pt(200,.35,'sawtooth'),350);}
+function sfb(){pt(200,.08,'square',.05);pt(300,.1,'square',.06);pt(500,.15,'sine',.12);}
+// ── power sfx ──
+function sfSuper(){for(let i=0;i<5;i++)setTimeout(()=>pt(800+Math.random()*400,.15,'sine',.1),i*80);}
+function sfMaxHP(){for(let i=0;i<3;i++)setTimeout(()=>pt(523+i*100,.12,'sine',.1),i*120);}
+
+// ── entities ──
+function cP(){return{x:70,y:gy-22,w:18,h:22,vy:0,ju:false,og:true};}
+function cO(){return{x:W+Math.random()*40,w:18,h:22,ty:'box',ps:false};}
+function cS(){return{x:W+Math.random()*40,y:gy-60-Math.random()*30,w:10,h:14,cl:false};}
+function cH(){return{x:W+Math.random()*40,y:gy-90-Math.random()*30,w:20,h:20,cl:false};}
+
+// ── draw ──
+function dP(d,c,_c,px,py,sc){for(let i=0;i<d.length;i++){if(d[i]===0)continue;X.fillStyle=c[d[i]];X.fillRect((i%18)*sc+px,Math.floor(i/18)*sc+py,sc,sc);}}
+function dO(o){X.save();X.shadowColor='#ff0000';X.shadowBlur=12;X.fillStyle='#ff1a1a';X.fillRect(o.x,gy-o.h,o.w,o.h);X.shadowBlur=0;X.fillStyle='rgba(255,255,255,.2)';for(let y=gy-o.h+4;y<gy-4;y+=8)X.fillRect(o.x+2,y,o.w-4,3);X.fillStyle='rgba(255,255,255,.5)';X.font='11px monospace';X.textAlign='center';X.fillText('⚠',o.x+o.w/2,gy-o.h/2+4);X.restore();}
+function dS(s){if(s.cl)return;X.save();X.shadowColor='#ffd700';X.shadowBlur=12;X.fillStyle='#ffd700';X.fillRect(s.x,s.y,s.w,s.h);X.fillStyle='#daa520';X.fillRect(s.x+1,s.y+1,s.w-2,s.h-2);X.fillStyle='#8b4513';X.font='8px monospace';X.fillText('📜',s.x+1,s.y+10);X.restore();}
+function dH(h){if(h.cl)return;X.save();const fy=Math.sin(Date.now()/350)*4,cx=h.x+10,cy=h.y+10+fy;X.shadowColor='#ff3b6f';X.shadowBlur=25;X.fillStyle='#ff3b6f';X.beginPath();X.moveTo(cx,cy+8);X.bezierCurveTo(cx-13,cy-12,cx-13,cy-5,cx,cy-7);X.bezierCurveTo(cx+13,cy-5,cx+13,cy-12,cx,cy+8);X.closePath();X.fill();X.shadowBlur=0;X.fillStyle='rgba(255,100,130,.5)';X.beginPath();X.moveTo(cx,cy+5);X.bezierCurveTo(cx-11,cy-10,cx-11,cy-3,cx,cy-5);X.bezierCurveTo(cx+11,cy-3,cx+11,cy-10,cx,cy+5);X.closePath();X.fill();X.fillStyle='rgba(255,255,255,.5)';X.beginPath();X.arc(cx-3,cy-4,2.5,0,Math.PI*2);X.fill();X.restore();}
+function dG(){X.fillStyle='#1a1a2e';X.fillRect(0,gy,W,H-gy);X.strokeStyle='#3a3a5e';X.lineWidth=1;X.setLineDash([6,10]);X.beginPath();X.moveTo(0,gy+16);X.lineTo(W,gy+16);X.stroke();X.setLineDash([]);X.shadowColor='#6b2fa0';X.shadowBlur=15;X.fillStyle='rgba(107,47,160,.15)';X.fillRect(0,gy-1,W,2);X.shadowBlur=0;X.fillStyle='#6b2fa0';X.fillRect(0,gy-1,W,1);}
+function dB(){X.fillStyle='rgba(255,255,255,.3)';for(let i=0;i<25;i++){const x=(i*37+17)%W,y=(i*13+5)%(gy-30);X.fillRect(x,y,(i%2)+1,(i%2)+1);}X.fillStyle='#0e0e1a';const b=[];const bn=Math.max(5,Math.floor(W/70));for(let bi=0;bi<bn;bi++){const bw=40+Math.random()*35,bh=40+Math.random()*100;b.push([bi*(W/bn)+Math.random()*15,gy-bh-30,bw,bh]);}for(const bd of b){X.fillRect(bd[0],bd[1],bd[2],bd[3]);X.fillStyle='rgba(255,200,50,.05)';for(let wy=bd[1]+6;wy<bd[1]+bd[3]-10;wy+=10)for(let wx=bd[0]+5;wx<bd[0]+bd[2]-8;wx+=10)X.fillRect(wx,wy,4,4);X.fillStyle='#0e0e1a';}}
+
+// ── physics ──
+function uP(){pl.vy+=gr;pl.y+=pl.vy;if(pl.y>=gy-pl.h){pl.y=gy-pl.h;pl.vy=0;pl.og=true;pl.ju=false;}else pl.og=false;}
+function rC(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
+
+// ── power-up state ──
+let superTimer=0;  // >0 = 超级加速+无敌
+let maxHPBonus=0;  // 额外生命上限
+
+function cC(){
+  for(let i=obs.length-1;i>=0;i--){
+    const o=obs[i];if(o.x+o.w<0){obs.splice(i,1);continue;}
+    if(rC(pl,{x:o.x+1,y:gy-o.h,w:o.w-2,h:o.h})){
+      if(superTimer>0){obs.splice(i,1);return;} // 超级加速时无敌
+      if(!iv){lv--;shi();cb=0;uI();iv=true;setTimeout(()=>iv=false,800);C.style.transform='translateX(3px)';setTimeout(()=>C.style.transform='',100);if(lv<=0){sgo();gO();}}obs.splice(i,1);return;
+    }
+  }
+  for(let i=scrs.length-1;i>=0;i--){
+    const s=scrs[i];if(s.cl||s.x+10<0){scrs.splice(i,1);continue;}
+    if(rC(pl,s)){s.cl=true;sc+=10;cb++;scn();uI();checkScrollMilestone(sc);}
+  }
+  for(let i=hps.length-1;i>=0;i--){
+    const h=hps[i];if(h.cl||h.x+20<0){hps.splice(i,1);continue;}
+    if(rC(pl,{x:h.x+2,y:h.y+2,w:16,h:16})){h.collected=true;const maxLv=5+maxHPBonus;if(lv<maxLv){lv++;shrt();sT('❤️ +1 生命！',1200);}else{sc+=15;scn();sT('❤️ 已满！+15分',1000);}uI();}
+  }
+}
+
+// ── quiz system ──
+// 卷轴分数达到80,180,然后每+180触发,一次出2题,全对给buff
+const QZ=[
+  {q:'室友偷拍你洗澡发群里，应该怎么做？',opts:['A.报警+留证据','B.让删了就行','C.忍忍算了'],ans:0},
+  {q:'实习3个月不给工资，应该怎么做？',opts:['A.劳动监察投诉','B.当积累经验','C.曝光公司'],ans:0},
+  {q:'校园贷暴力催收骚扰你全家，应该怎么做？',opts:['A.报警+网信办举报','B.借钱还上','C.找人去谈'],ans:0},
+  {q:'辅导员强行翻你书包抽屉，应该怎么做？',opts:['A.向学校纪委反映','B.随便翻','C.吵架'],ans:0},
+  {q:'退货被商家公开辱骂曝光信息，应该怎么做？',opts:['A.12315投诉','B.拉黑算了','C.曝光回去'],ans:0},
+  {q:'导师说"不听话别毕业"，应该怎么做？',opts:['A.向学术委员会申诉','B.求情','C.延期算了'],ans:0},
+  {q:'公司试用期不交社保合法吗？',opts:['A.不合法，必须交','B.试用期可以不交','C.看公司规定'],ans:0},
+  {q:'被裁员补偿应该怎么算？',opts:['A.N+1个月工资','B.给点意思意思','C.不用给'],ans:0},
+  {q:'房东不退押金应该怎么做？',opts:['A.住建委投诉或起诉','B.算了','C.砸门锁'],ans:0},
+  {q:'公共场所被人偷拍发网上怎么办？',opts:['A.要求删除并报警','B.算了','C.我也拍他'],ans:0},
+  {q:'公司要求签"自愿放弃社保"合法吗？',opts:['A.不合法，无效协议','B.可以放弃','C.看公司要求'],ans:0},
+  {q:'快递放驿站没通知就丢了谁负责？',opts:['A.快递公司负责','B.驿站负责','C.自己认倒霉'],ans:0},
+  {q:'试用期被辞退有赔偿吗？',opts:['A.有，要证明不合格','B.没有','C.看老板心情'],ans:0},
+  {q:'邻居深夜噪音扰民怎么处理？',opts:['A.报警或投诉物业','B.忍忍','C.砸门'],ans:0},
+  {q:'路上被人撞伤对方跑了怎么办？',opts:['A.记车牌报警','B.算了','C.自己追'],ans:0},
+  {q:'网购收到假货可以要求退一赔三吗？',opts:['A.可以！消费者权益保护法','B.只能退','C.不行'],ans:0},
+  {q:'公司欠薪而且联系不上人怎么办？',opts:['A.劳动仲裁+法院','B.等他回来','C.自认倒霉'],ans:0},
+  {q:'室友擅自进你房间拿东西怎么办？',opts:['A.报警盗窃','B.算了','C.骂一顿'],ans:0},
+  {q:'被商家强制消费怎么办？',opts:['A.12315投诉+报警','B.忍了','C.曝光'],ans:0},
+  {q:'小区物业不修漏水应该怎么做？',opts:['A.住建委投诉','B.自己花钱修','C.不交物业费'],ans:0},
+];
+let nextQuizScore=80;    // 下次触发答题的卷轴分数阈值
+const QUIZ_INTERVAL=180;  // 之后每+180出一次
+let quizInProgress=false; // 防止多重触发
+let quizCorrectCount=0;   // 当前轮答对次数
+let quizCurrentBatch=[];  // 当前批次的题目索引
+let quizDoneCount=0;      // 当前批次已完成题数
+
+function checkScrollMilestone(sc){
+  if(st!=='playing'||quizInProgress)return;
+  if(sc>=nextQuizScore){
+    quizInProgress=true;
+    // 抽2题（不重复）
+    const available=[];
+    for(let i=0;i<QZ.length;i++)if(!QZ[i]._used)available.push(i);
+    if(available.length<2){
+      // 题用完了，重置
+      QZ.forEach(q=>q._used=false);
+      for(let i=0;i<QZ.length;i++)if(!QZ[i]._used)available.push(i);
+    }
+    // 随机选2题
+    const shuffled=available.sort(()=>Math.random()-0.5);
+    quizCurrentBatch=[shuffled[0],shuffled[1]];
+    QZ[shuffled[0]]._used=true;
+    QZ[shuffled[1]]._used=true;
+    quizCorrectCount=0;
+    quizDoneCount=0;
+    // 冻结游戏
+    st='quiz';
+    showQuizScreen(quizCurrentBatch[0]);
+  }
+}
+
+function showQuizScreen(qi){
+  const q=QZ[qi];O.innerHTML='';O.classList.add('show');
+  let qNum=quizDoneCount+1;
+  const h2=document.createElement('h2');
+  h2.textContent='⚖️ 权利关卡 ('+qNum+'/2)';
+  O.appendChild(h2);
+  const p=document.createElement('p');
+  p.textContent='答对累积；两题全对给特殊奖励！';
+  O.appendChild(p);
+  const qd=document.createElement('div');qd.className='question';qd.textContent=q.q;O.appendChild(qd);
+  q.opts.forEach((o,i)=>{
+    const b=document.createElement('button');b.className='quiz-btn';b.textContent=o;
+    b.addEventListener('click',()=>hQA(b,i,q,qi));O.appendChild(b);
+  });
+}
+
+function hQA(btn,idx,q,qi){
+  const btns=O.querySelectorAll('.quiz-btn');btns.forEach(b=>b.disabled=true);
+  const correct=(idx===q.ans);
+  if(correct){
+    btn.classList.add('correct');
+    sc+=20;scn();
+    quizCorrectCount++;
+  }else{
+    btn.classList.add('wrong');shi();lv--;
+    btns.forEach((b,i2)=>i2===q.ans&&b.classList.add('correct'));
+  }
+  uI();
+  quizDoneCount++;
+  // 出完2题了吗？
+  if(quizDoneCount>=2){
+    // 结算
+    const allCorrect=(quizCorrectCount===2);
+    const msgDiv=document.createElement('div');
+    msgDiv.style.cssText='margin-top:10px;text-align:center;';
+    if(allCorrect){
+      // 随机奖励
+      const rewards=['super','maxhp'];
+      const choice=rewards[Math.floor(Math.random()*rewards.length)];
+      if(choice==='super'){
+        superTimer=300; // 5秒 (60fps)
+        sfSuper();
+        msgDiv.innerHTML='<div style="color:#ffd700;font-size:18px;font-weight:700">🎉 两题全对！</div><div style="color:#ff9900;font-size:14px;margin-top:6px">⚡ 超级加速+无敌 5秒！冲刺吧！</div>';
+        sT('⚡ 超级加速+无敌 5秒！',2500);
+      }else{
+        maxHPBonus+=6;
+        for(let i=0;i<10;i++){if(lv<6+maxHPBonus)lv++;}
+        sfMaxHP();
+        msgDiv.innerHTML='<div style="color:#ffd700;font-size:18px;font-weight:700">🎉 两题全对！</div><div style="color:#ff3b6f;font-size:14px;margin-top:6px">❤️ 生命上限+10，<br>当前生命已补满！</div>';
+        sT('❤️ 生命上限+10！',2000);
+      }
+      uI();
+    }else{
+      lv--;
+      if(lv<=0){sgo();gO();O.removeChild(msgDiv);return;}
+      uI();
+      msgDiv.innerHTML='<div style="color:#ff6666;font-size:16px;font-weight:700">❌ 没全对，扣1命</div><div style="color:#aaa;font-size:12px;margin-top:4px">下次加油！两题全对有特殊奖励</div>';
+    }
+    O.appendChild(msgDiv);
+    setTimeout(()=>{
+      O.classList.remove('show');
+      quizInProgress=false;
+      nextQuizScore+=QUIZ_INTERVAL;
+      if(lv>0){
+        st='playing';
+        // 如果superTimer>0,立刻停一下tick? 不需要, superTimer在tick里处理
+      }
+    },2000);
+  }else{
+    // 出第二题
+    setTimeout(()=>showQuizScreen(quizCurrentBatch[1]),500);
+  }
+}
+
+// ── spawn ──
+let st2=0,ht2=0,st3=0;
+function uS(){
+  st3++;if(st3>90+Math.floor(Math.random()*40)){st3=0;if(Math.random()<1.0)scrs.push(cS());}
+  ht2++;if(ht2>200+Math.floor(Math.random()*60)){ht2=0;if(hps.filter(h=>!h.cl).length<1)hps.push(cH());}
+}
+function sT(m,d){T.textContent=m;T.classList.add('show');clearTimeout(T._t);T._t=setTimeout(()=>T.classList.remove('show'),d);}
+function sC(){if(cb<3)return;B.textContent='🔥 '+cb+'连击！';B.classList.add('show');clearTimeout(B._t);B._t=setTimeout(()=>B.classList.remove('show'),600);}
+function uI(){const ml=6+maxHPBonus;L.textContent='❤️ '.repeat(Math.min(lv,ml))+(lv>ml?'':'')+(iv||superTimer>0?' ✨':'');S.textContent=sc;D.textContent=Math.floor(di);V.textContent=sp<3?'🐢 慢速':sp<5?'🚶 中速':sp<7.5?'🏃 快速':'⚡ 冲刺';}
+function gO(){
+  st='gameover';O.classList.add('show');
+  const b=sc>=500?{c:'gold',l:'🏆 维权大师',d:'没有人比你更懂权利！'}:sc>=200?{c:'silver',l:'🥈 法律新星',d:'懂法用法，继续加油！'}:{c:'bronze',l:'🥉 新手骑手',d:'多学点法律知识再来！'};
+  O.innerHTML='<h2>💀 游戏结束</h2><div class="gameover-stats"><div class="big">'+sc+'</div><div class="sub">最终得分</div><div style="margin:6px 0;font-size:14px">📏 跑了 '+Math.floor(di)+' 米</div><div style="font-size:14px">⚡ '+V.textContent+'</div><div style="margin:10px 0"><span class="badge badge-'+b.c+'">'+b.l+'</span></div><div style="font-size:12px;color:#888;margin-top:4px">'+b.d+'</div></div><button class="start-btn" id="restart-btn">🔄 再来一单</button>';
+  document.getElementById('restart-btn').addEventListener('click',sG);
+}
+function dR(){
+  X.clearRect(0,0,W,H);dB();dG();obs.forEach(dO);scrs.forEach(dS);hps.forEach(dH);
+  dP(PP,PC,18,pl.x,pl.y,1);
+  // 持续金光碰撞提示
+  X.strokeStyle='rgba(255,215,0,.5)';X.lineWidth=2;X.shadowColor='#ffd700';X.shadowBlur=10;
+  X.strokeRect(pl.x-3,pl.y-3,pl.w+6,pl.h+6);X.shadowBlur=0;
+  if(superTimer>0){X.strokeStyle='rgba(255,200,0,.8)';X.lineWidth=4;X.shadowColor='#ff9900';X.shadowBlur=30;
+  X.strokeRect(pl.x-4,pl.y-4,pl.w+8,pl.h+8);X.shadowBlur=0;}
+}
+function tk(){
+  if(st!=='playing'){
+    if(st==='quiz'){lp=requestAnimationFrame(tk);return;} // 保持循环但不更新
+    if(st==='menu'||st==='gameover'){lp=requestAnimationFrame(tk);return;}
+    return;
+  }
+  sp=Math.min(mx,2.0+di*si);di+=0.3+sp*0.08;uP();
+  if(superTimer>0){superTimer--;sp=Math.min(mx,sps||sp*2);if(!sps)sps=sp;sp=Math.min(mx,sp*3);}else{sps=0;}
+  if(superTimer===0&&sps){sps=0;}
+  if(!tk.p)tk.p={sd:sp,st:0,ms:function(){this.st++;const iv=Math.max(80,Math.floor(200-this.sd*15));if(this.st<iv+Math.floor(Math.random()*120))return null;this.st=0;const a=[];const cnt=this.sd<3.5?1:this.sd<5?Math.random()<0.4?1:2:Math.random()<0.3?1:2;for(let i=0;i<cnt;i++)a.push(cO());return a;}};tk.p.sd=sp;const ns=tk.p.ms();if(ns){ns.forEach(o=>obs.push(o));}obs.forEach(o=>o.x-=sp);scrs.forEach(s=>s.x-=sp);hps.forEach(h=>h.x-=sp);uS();cC();if(cb>0&&cb%3===0)sC();uI();dR();lp=requestAnimationFrame(tk);}
+function jm(){if(pl&&st==='playing'&&pl.og){pl.vy=jp;pl.og=false;pl.ju=true;sj();}}
+function resetQuizQ(){
+  QZ.forEach(q=>q._used=false);
+  nextQuizScore=80;
+  quizInProgress=false;quizCorrectCount=0;quizCurrentBatch=[];quizDoneCount=0;
+}
+function sG(){
+  C.width=window.innerWidth;C.height=window.innerHeight;
+  pl=cP();obs=[];scrs=[];hps=[];lv=3;sc=0;di=0;cb=0;sp=2.0;iv=false;superTimer=0;maxHPBonus=0;sps=0;
+  resetQuizQ();tk.p=null;C.style.transform='';ia();O.classList.remove('show');st='playing';
+  if(lp)cancelAnimationFrame(lp);lp=requestAnimationFrame(tk);uI();
+}
+function sM(){
+  O.classList.add('show');
+  O.innerHTML='<h2>🏍️ 权利外卖员</h2><p style="margin-bottom:6px">送外卖躲红障⚡越跑越快</p><p style="font-size:12px;color:#888">❤️×3 ｜ 📜+10分 ｜ ❤️爱心+1命</p><p style="font-size:12px;color:#888">⚖️ 卷轴80/180/360/540...分时出2题</p><p style="font-size:12px;color:#888">✅ 两题全对→随机奖励(超级加速或生命+10)</p><p style="font-size:12px;color:#888;margin-bottom:12px">🐢 初始很慢渐快</p><div style="margin:8px 0;font-size:13px">🔴 红色障碍 ⚠️ ｜ 📜 答题卷 ｜ ❤️ 爱心续命</div><button class="start-btn" id="play-btn">🚀 开始跑</button>';
+  document.getElementById('play-btn').addEventListener('click',sG);
+}
+document.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'){e.preventDefault();if(st==='menu')sG();else if(st==='playing')jm();}});
+C.addEventListener('click',()=>{if(st==='menu')sG();else if(st==='playing')jm();});
+C.addEventListener('touchstart',e=>{e.preventDefault();if(st==='menu')sG();else if(st==='playing')jm();});
+sM();
+})();
+</script>
+</body>
+</html>
