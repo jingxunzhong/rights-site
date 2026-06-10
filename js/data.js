@@ -243,14 +243,14 @@ const GAMES = [
   {
     id: 'rights-runner',
     title: '权利外卖员',
-    file: 'games/权利外卖员.html',
+    file: 'games/runner.html',
     desc: '控制外卖员闪避红色障碍，收集卷轴答题。每次答题都学习一个维权知识点——两题全对有特殊奖励！',
     tags: ['跑酷','答题','互动学习']
   },
   {
     id: 'rights-debate',
     title: '权利辩论赛',
-    file: 'games/权利外卖员（旧版）.html',
+    file: 'games/debate.html',
     desc: '经典版权利外卖员，以对话和选择为核心的维权模拟游戏。在场景中做出选择，看看你的维权意识有多强。',
     tags: ['模拟','选择导向','场景化']
   }

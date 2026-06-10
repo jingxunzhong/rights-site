@@ -403,25 +403,7 @@ function init() {
   });
 
   // 加载 Spline 3D 背景（仅桌面端）
-  if (window.innerWidth > 768) {
-    var splineContainer = document.getElementById('heroSpline');
-    if (splineContainer) {
-      var iframe = document.createElement('iframe');
-      iframe.src = 'https://app.spline.design/ui/6ba30fe6-2b47-40c7-af43-c311c79c7cba?embed=1&controls=0&autoplay=1';
-      iframe.setAttribute('frameborder', '0');
-      iframe.setAttribute('allow', 'autoplay; fullscreen');
-      iframe.setAttribute('allowfullscreen', '');
-      iframe.title = '3D 背景';
-      iframe.style.width = '100%';
-      iframe.style.height = '100%';
-      iframe.style.border = 'none';
-      iframe.style.display = 'block';
-      // 不显示加载中的 iframe（等渲染好再显示）
-      iframe.style.opacity = '0';
-      iframe.onload = function() { this.style.opacity = '1'; };
-      splineContainer.appendChild(iframe);
-    }
-  }
+
 
   requestAnimationFrame(function() {
     observeFadeIn();
